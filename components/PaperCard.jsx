@@ -48,6 +48,7 @@ export default function PaperCard({
             onClick={onShare}
             className={`h-8 w-8 flex items-center justify-center rounded-lg transition-colors ${T.iconBtn}`}
             title="Copy share snippet"
+            aria-label="Copy share snippet"
           >
             {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Share2 className="h-4 w-4" />}
           </button>
@@ -55,6 +56,8 @@ export default function PaperCard({
             onClick={onToggleBookmark}
             className={`h-8 w-8 flex items-center justify-center rounded-lg transition-colors ${isBookmarked ? "text-amber-400" : T.iconBtn}`}
             title="Save for later"
+            aria-label={isBookmarked ? "Remove saved paper" : "Save paper for later"}
+            aria-pressed={isBookmarked}
           >
             {isBookmarked ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
           </button>

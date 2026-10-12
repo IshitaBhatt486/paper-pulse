@@ -3,13 +3,35 @@
 // Results are cached for 10 minutes via Cache-Control so we don't hammer arXiv.
 
 const QUERIES = [
-  { category: "llm",      query: "ti:transformer OR ti:language+model OR ti:LLM OR ti:GPT OR ti:attention+mechanism" },
-  { category: "gpu",      query: "ti:GPU OR ti:VRAM OR ti:CUDA OR ti:HBM OR ti:NVLink OR ti:tensor+core" },
-  { category: "hardware", query: "ti:TPU OR ti:ASIC OR ti:neuromorphic OR ti:photonic OR ti:accelerator" },
-  { category: "systems",  query: "ti:quantization OR ti:LoRA OR ti:PEFT OR ti:fine-tuning OR ti:pruning" },
+  { category: "robotics", query: "ti:robot OR ti:robotics OR ti:manipulation OR ti:locomotion OR ti:embodied+AI" },
+  { category: "ai",       query: "ti:machine+learning OR ti:deep+learning OR ti:neural+network OR ti:transformer OR ti:language+model OR ti:LLM OR ti:GPT" },
+  { category: "hardware", query: "ti:GPU OR ti:CUDA OR ti:HBM OR ti:NVLink OR ti:TPU OR ti:ASIC OR ti:chip OR ti:accelerator" },
 ];
 
 const ARXIV_BASE = "https://export.arxiv.org/api/query";
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 30;
+const requestBuckets = new Map();
+
+function getClientKey(req) {
+  const forwarded = req.headers["x-forwarded-for"];
+  const ip = Array.isArray(forwarded) ? forwarded[0] : forwarded?.split(",")[0]?.trim();
+  return ip || req.socket?.remoteAddress || "unknown";
+}
+
+function isRateLimited(req) {
+  const now = Date.now();
+  for (const [bucketKey, times] of requestBuckets) {
+    if (times.length === 0 || now - times[times.length - 1] >= RATE_LIMIT_WINDOW_MS) requestBuckets.delete(bucketKey);
+  }
+
+  const key = getClientKey(req);
+  const recent = (requestBuckets.get(key) || []).filter((time) => now - time < RATE_LIMIT_WINDOW_MS);
+  recent.push(now);
+  requestBuckets.set(key, recent);
+
+  return recent.length > RATE_LIMIT_MAX_REQUESTS;
+}
 
 function parseDateLabel(dateStr) {
   if (!dateStr) return "";
@@ -53,14 +75,25 @@ async function fetchCategory(category, query) {
     `${ARXIV_BASE}?search_query=${encodeURIComponent(query)}` +
     `&sortBy=submittedDate&sortOrder=descending&max_results=4`;
 
-  const res = await fetch(url, {
-    headers: { "User-Agent": "PaperPulse/1.0 (research aggregator)" },
-    // next.js revalidation: cache 10 min on the edge
-    next: { revalidate: 600 },
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10_000);
+  let res;
+  try {
+    res = await fetch(url, {
+      headers: { "User-Agent": "PaperPulse/1.0 (research aggregator)" },
+      signal: controller.signal,
+      // next.js revalidation: cache 10 min on the edge
+      next: { revalidate: 600 },
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
 
   if (!res.ok) throw new Error(`arXiv error: ${res.status}`);
+  const contentLength = Number(res.headers.get("content-length") || 0);
+  if (contentLength > 1_000_000) throw new Error("arXiv response too large");
   const text = await res.text();
+  if (text.length > 1_000_000) throw new Error("arXiv response too large");
 
   // Parse XML without a heavy lib — simple regex extraction
   const entries = [];
@@ -121,7 +154,14 @@ async function fetchCategory(category, query) {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== "GET") return res.status(405).end();
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).end();
+  }
+  if (isRateLimited(req)) {
+    res.setHeader("Retry-After", "60");
+    return res.status(429).json({ error: "Too many requests. Please try again shortly." });
+  }
 
   try {
     const results = await Promise.allSettled(
@@ -144,7 +184,7 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate=60");
     res.status(200).json({ papers, fetchedAt: new Date().toISOString() });
   } catch (err) {
-    console.error("papers API error:", err);
-    res.status(500).json({ error: "Failed to fetch papers", detail: err.message });
+    console.error("papers API error", { name: err?.name, message: err?.message });
+    res.status(502).json({ error: "Paper source is temporarily unavailable. Please try again shortly." });
   }
 }

@@ -1,0 +1,10 @@
+import LegalLayout from "../components/LegalLayout";
+
+export default function Terms() {
+  return <LegalLayout title="Terms of Use & Disclaimer" summary="These terms explain the permitted use and important limitations of PaperPulse.ai. They should be completed with owner-specific details before a public production launch.">
+    <section><h2 className="text-lg font-semibold text-zinc-100">Informational service</h2><p className="mt-2">PaperPulse provides a research-discovery interface for informational and educational use. It is not professional, investment, medical, legal, academic, or engineering advice. A paper&apos;s appearance, rank, score, summary, or AI-style chat response is not an endorsement, peer-review result, citation count, or measure of quality.</p></section>
+    <section><h2 className="text-lg font-semibold text-zinc-100">Sources and accuracy</h2><p className="mt-2">Paper metadata is sourced from the public arXiv API. PaperPulse uses title-based category searches and a recency-based score with a deterministic tie-breaker. Source data may be incomplete, delayed, changed, or inaccurate. Check the original paper and source before relying on any information.</p></section>
+    <section><h2 className="text-lg font-semibold text-zinc-100">Acceptable use</h2><p className="mt-2">Do not interfere with the service, circumvent rate limits or security controls, use automated traffic that harms availability, misrepresent affiliation with PaperPulse, or use the service unlawfully. You are responsible for your use of external links and third-party materials.</p></section>
+    <section><h2 className="text-lg font-semibold text-zinc-100">Intellectual property</h2><p className="mt-2">PaperPulse branding, interface code, and original content remain subject to the rights of their respective owners. Research papers and their metadata remain subject to their authors&apos;, arXiv&apos;s, and other applicable rights. Nothing here grants rights to reproduce, redistribute, or use third-party material beyond what applicable law or its licence permits.</p></section>
+  </LegalLayout>;
+}

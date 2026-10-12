@@ -102,6 +102,7 @@ export default function ChatDrawer({
             value={chatInput}
             onChange={(e) => setChatInput(e.target.value)}
             placeholder="Ask about this paper…"
+            aria-label="Ask a question about this paper"
             className={`flex-1 text-sm rounded-lg px-3.5 py-2.5 border outline-none transition-colors ${T.inputBg}`}
           />
           <button

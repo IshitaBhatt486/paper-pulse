@@ -1,4 +1,5 @@
 import { Bookmark, AlertCircle } from "lucide-react";
+import Link from "next/link";
 import PaperCard from "./PaperCard";
 
 function SkeletonCard({ T, style }) {
@@ -95,9 +96,13 @@ export default function PaperFeed({
         </div>
       )}
 
-      <p className={`mt-10 text-center text-xs ${T.textMuted}`}>
-        Live data from arXiv — scores are computed from recency, refreshed every 10 minutes.
-      </p>
+      <footer className={`mt-10 text-center text-xs ${T.textMuted}`}>
+        <p>Live data from arXiv — scores are computed from recency, refreshed every 10 minutes.</p>
+        <p className="mt-3 space-x-4">
+          <Link href="/privacy" className="hover:text-cyan-400 underline underline-offset-4">Privacy</Link>
+          <Link href="/terms" className="hover:text-cyan-400 underline underline-offset-4">Terms &amp; Disclaimer</Link>
+        </p>
+      </footer>
     </main>
   );
 }

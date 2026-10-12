@@ -1,4 +1,5 @@
 import { Bookmark, BookmarkCheck, RefreshCw, Sun, Moon, Radio } from "lucide-react";
+import Link from "next/link";
 import { TABS, CATEGORY_META } from "../lib/constants";
 
 export default function Header({
@@ -28,7 +29,7 @@ export default function Header({
               PaperPulse<span className="text-indigo-400">.ai</span>
             </h1>
             <p className={`text-xs mt-0.5 ${T.textMuted}`}>
-              Trending AI &amp; systems research, ranked in real time
+              Trending robotics, AI &amp; hardware research, ranked in real time
             </p>
           </div>
         </div>
@@ -47,6 +48,7 @@ export default function Header({
             disabled={isRefreshing}
             className={`h-8 w-8 flex items-center justify-center rounded-full border transition-colors ${T.pillInactive} disabled:opacity-50`}
             title="Refresh papers"
+            aria-label="Refresh papers"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
           </button>
@@ -54,6 +56,7 @@ export default function Header({
           {/* bookmarks toggle */}
           <button
             onClick={() => setBookmarksOnly((b) => !b)}
+            aria-pressed={bookmarksOnly}
             className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-colors ${
               bookmarksOnly
                 ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
@@ -71,9 +74,17 @@ export default function Header({
             onClick={() => setIsDark((d) => !d)}
             className={`h-8 w-8 flex items-center justify-center rounded-full border transition-colors ${T.pillInactive}`}
             title="Toggle theme"
+            aria-label="Toggle color theme"
           >
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
+
+          <Link
+            href="/about"
+            className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${T.pillInactive}`}
+          >
+            About
+          </Link>
         </div>
       </div>
 
@@ -98,6 +109,7 @@ export default function Header({
                   setBookmarksOnly(false);
                   setActiveTab(tab.id);
                 }}
+                aria-pressed={active}
                 className={`whitespace-nowrap text-sm px-3.5 py-1.5 rounded-full border transition-colors duration-200 ${activeClasses}`}
               >
                 {tab.label}

@@ -14,7 +14,7 @@ export function usePapers() {
 
     try {
       const res = await fetch("/api/papers");
-      if (!res.ok) throw new Error(`Server error ${res.status}`);
+      if (!res.ok) throw new Error("Unable to load papers right now. Please try again shortly.");
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       setPapers(data.papers || []);
